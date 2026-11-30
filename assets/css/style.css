@@ -457,3 +457,21 @@ a{text-underline-offset:3px}
  .parchment-card .card-illustration{left:7px;width:78px;height:70px}
  .parchment-card h2{font-size:13px}
 }
+
+
+/* Visualizador ampliado da galeria */
+body.lightbox-open{overflow:hidden}
+.gallery-card img{cursor:zoom-in}
+.gallery-card img:focus-visible{outline:3px solid #d6ad67;outline-offset:4px}
+.gallery-lightbox[hidden]{display:none}
+.gallery-lightbox{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:64px 82px 76px;background:rgba(10,7,5,.94);backdrop-filter:blur(5px)}
+.lightbox-figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:0;max-width:100%;max-height:100%}
+.lightbox-image{display:block;max-width:min(82vw,1400px);max-height:calc(100vh - 150px);width:auto;height:auto;object-fit:contain;box-shadow:0 12px 50px #000b;border:1px solid #9b7545}
+.lightbox-caption{color:#ead7b2;font-family:Cinzel,serif;text-align:center;font-size:14px}
+.lightbox-close,.lightbox-arrow{position:absolute;display:flex;align-items:center;justify-content:center;color:#f3dfb8;background:linear-gradient(180deg,#49301c,#21140d);border:1px solid #b18a4d;box-shadow:0 3px 14px #0008;cursor:pointer}
+.lightbox-close{top:22px;right:26px;width:44px;height:44px;font-size:32px;line-height:1}
+.lightbox-arrow{top:50%;transform:translateY(-50%);width:48px;height:64px;font-size:48px;line-height:1}
+.lightbox-previous{left:22px}.lightbox-next{right:22px}
+.lightbox-close:hover,.lightbox-arrow:hover{background:#684723;color:#fff0c8}
+.lightbox-counter{position:absolute;bottom:18px;left:0;right:0;margin:0;text-align:center;color:#cdb58d;font-size:13px}
+@media(max-width:600px){.gallery-lightbox{padding:66px 12px 74px}.lightbox-image{max-width:100%;max-height:calc(100vh - 190px)}.lightbox-arrow{width:38px;height:50px;font-size:38px;background:#21140ddd}.lightbox-previous{left:7px}.lightbox-next{right:7px}.lightbox-close{top:12px;right:12px;width:40px;height:40px}.lightbox-caption{font-size:12px;max-width:85vw}}
