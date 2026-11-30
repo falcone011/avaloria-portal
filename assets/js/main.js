@@ -164,6 +164,9 @@
           image.src = post.image;
           image.alt = post.title || "";
           image.loading = "lazy";
+          image.tabIndex = 0;
+          image.setAttribute("role", "button");
+          image.setAttribute("aria-label", (lang === "en" ? "Enlarge image: " : "Ampliar imagem: ") + (post.title || ""));
           card.appendChild(image);
         }
         const details = document.createElement("div");
@@ -193,6 +196,100 @@
       console.error("Não foi possível carregar a galeria de Avalória:", error);
     }
   }
+
+  // Visualizador ampliado da galeria, com navegação por setas.
+  const lightbox = document.createElement("div");
+  lightbox.className = "gallery-lightbox";
+  lightbox.hidden = true;
+  lightbox.setAttribute("role", "dialog");
+  lightbox.setAttribute("aria-modal", "true");
+  lightbox.setAttribute("aria-label", "Visualizador de imagens");
+  lightbox.innerHTML = `
+    <button class="lightbox-close" type="button" aria-label="Fechar imagem">×</button>
+    <button class="lightbox-arrow lightbox-previous" type="button" aria-label="Imagem anterior">‹</button>
+    <figure class="lightbox-figure">
+      <img class="lightbox-image" alt="">
+      <figcaption class="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lightbox-arrow lightbox-next" type="button" aria-label="Próxima imagem">›</button>
+    <p class="lightbox-counter" aria-live="polite"></p>
+  `;
+  document.body.appendChild(lightbox);
+
+  const lightboxImage = lightbox.querySelector(".lightbox-image");
+  const lightboxCaption = lightbox.querySelector(".lightbox-caption");
+  const lightboxCounter = lightbox.querySelector(".lightbox-counter");
+  const lightboxClose = lightbox.querySelector(".lightbox-close");
+  const lightboxPrevious = lightbox.querySelector(".lightbox-previous");
+  const lightboxNext = lightbox.querySelector(".lightbox-next");
+  let galleryItems = [];
+  let currentGalleryIndex = 0;
+  let lastGalleryTrigger = null;
+
+  function refreshGalleryItems() {
+    galleryItems = Array.from(galleryList.querySelectorAll(".gallery-card img"))
+      .map(image => ({
+        src: image.currentSrc || image.src,
+        alt: image.alt,
+        title: image.closest(".gallery-card")?.querySelector("h3")?.textContent || image.alt
+      }));
+  }
+
+  function showLightboxImage(index) {
+    if (!galleryItems.length) return;
+    currentGalleryIndex = (index + galleryItems.length) % galleryItems.length;
+    const item = galleryItems[currentGalleryIndex];
+    lightboxImage.src = item.src;
+    lightboxImage.alt = item.alt;
+    lightboxCaption.textContent = item.title;
+    lightboxCounter.textContent = (currentGalleryIndex + 1) + " / " + galleryItems.length;
+    const multiple = galleryItems.length > 1;
+    lightboxPrevious.hidden = !multiple;
+    lightboxNext.hidden = !multiple;
+  }
+
+  function openLightbox(index, trigger) {
+    refreshGalleryItems();
+    if (!galleryItems.length) return;
+    lastGalleryTrigger = trigger;
+    showLightboxImage(index);
+    lightbox.hidden = false;
+    document.body.classList.add("lightbox-open");
+    lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightboxImage.removeAttribute("src");
+    document.body.classList.remove("lightbox-open");
+    if (lastGalleryTrigger?.isConnected) lastGalleryTrigger.focus();
+  }
+
+  galleryList.addEventListener("click", (event) => {
+    const image = event.target.closest(".gallery-card img");
+    if (!image) return;
+    const images = Array.from(galleryList.querySelectorAll(".gallery-card img"));
+    openLightbox(images.indexOf(image), image);
+  });
+  galleryList.addEventListener("keydown", (event) => {
+    if ((event.key !== "Enter" && event.key !== " ") || !event.target.matches(".gallery-card img")) return;
+    event.preventDefault();
+    const images = Array.from(galleryList.querySelectorAll(".gallery-card img"));
+    openLightbox(images.indexOf(event.target), event.target);
+  });
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxPrevious.addEventListener("click", () => showLightboxImage(currentGalleryIndex - 1));
+  lightboxNext.addEventListener("click", () => showLightboxImage(currentGalleryIndex + 1));
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (lightbox.hidden) return;
+    if (event.key === "Escape") closeLightbox();
+    if (event.key === "ArrowLeft") showLightboxImage(currentGalleryIndex - 1);
+    if (event.key === "ArrowRight") showLightboxImage(currentGalleryIndex + 1);
+  });
 
   function showGalleryPlaceholder(dictionary) {
     galleryList.replaceChildren();
