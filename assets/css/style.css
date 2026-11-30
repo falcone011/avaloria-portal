@@ -409,3 +409,51 @@ a{text-underline-offset:3px}
  color:#fff0c8;transform:translateY(-1px);filter:drop-shadow(0 0 5px #d9ad5d88)
 }
 @media(max-width:950px){.header-actions{gap:10px}.social-icon{width:30px;height:30px}}
+
+
+/* Cards de destaque da página inicial: pergaminhos ilustrados como na referência */
+.intro-grid{gap:10px;align-items:stretch}
+.parchment-card{
+ min-height:112px;padding:15px 16px 13px 112px;
+ position:relative;display:flex;flex-direction:column;justify-content:center;
+ overflow:hidden;
+ background:
+  linear-gradient(105deg,#f0dfbd 0%,#e5d2aa 55%,#d5bd8e 100%);
+ border:1px solid #9b7545;
+ box-shadow:inset 0 0 0 3px #ead9b7,inset 0 0 0 4px #b08a58,0 7px 18px #0009;
+}
+.parchment-card:before{
+ content:"";position:absolute;inset:7px;border:1px solid #a78351;
+ opacity:.55;pointer-events:none;
+}
+.parchment-card:after{
+ content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+ background:linear-gradient(180deg,#87603a,#d1b27b,#87603a);
+}
+.parchment-card .card-illustration{
+ position:absolute;z-index:1;left:10px;top:50%;transform:translateY(-50%);
+ width:91px;height:82px;object-fit:contain;
+ filter:sepia(.25) drop-shadow(0 3px 3px #4a2d1833);
+}
+.parchment-card h2{
+ position:relative;z-index:2;margin:0 0 5px;
+ font-family:Cinzel,serif;font-size:14px;line-height:1.2;color:#392718;
+}
+.parchment-card p{
+ position:relative;z-index:2;margin:0 0 5px;
+ color:#594027;font-size:11px;line-height:1.35;
+}
+.parchment-card .text-link{
+ position:relative;z-index:2;align-self:flex-start;
+ color:#67431f;font-family:"Source Serif 4",Georgia,serif;
+ font-size:11px;font-weight:700;text-decoration:underline;
+}
+@media(max-width:950px){
+ .parchment-card{min-height:106px;padding-left:104px}
+ .parchment-card .card-illustration{width:84px;height:76px}
+}
+@media(max-width:560px){
+ .parchment-card{min-height:104px;padding:13px 13px 12px 94px}
+ .parchment-card .card-illustration{left:7px;width:78px;height:70px}
+ .parchment-card h2{font-size:13px}
+}
