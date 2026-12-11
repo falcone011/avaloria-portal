@@ -16,7 +16,7 @@
     const yaml = match[1];
     const readScalar = (key) => {
       const found = yaml.match(new RegExp("^" + key + ":\\s*(.*)$", "m"));
-      return found ? found[1].trim().replace(/^["']|["']$/g, "") : "";
+      return found ? found[1].trim().replace(/^["\']|["\']$/g, "") : "";
     };
     const readText = (key) => {
       const block = yaml.match(new RegExp("^" + key + ":\\s*[|>]-?\\s*\\r?\\n((?:[ \\t]+.*(?:\\r?\\n|$))*)", "m"));
