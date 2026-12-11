@@ -507,3 +507,11 @@ body.lightbox-open{overflow:hidden}
 .devlog-pagination a{color:#e3c17f;font-family:Cinzel,serif;font-size:12px;text-decoration:none;border-bottom:1px solid #8c6535;padding:8px 0}
 .devlog-loading,.devlog-error{text-align:center;padding:50px 12px;color:#60452a}
 @media(max-width:560px){.devlog-article{padding:22px 18px}.devlog-article p,.devlog-article li{font-size:15px}.devlog-pagination{flex-direction:column}}
+
+
+/* Busca da galeria */
+.gallery-search-wrap{display:flex;flex-direction:column;gap:7px;width:min(440px,100%);margin:0 auto 18px}
+.gallery-search-label{font-family:Cinzel,serif;font-size:12px;font-weight:700;letter-spacing:.04em;color:#e5cfaa;text-align:center}
+.gallery-search-input{width:100%;padding:11px 14px;border:1px solid #a57a42;border-radius:2px;background:linear-gradient(180deg,#f3e4c7,#dfc99d);box-shadow:inset 0 0 0 3px #ead9b5,0 4px 12px #0004;color:#3b2615;font:14px "Source Serif 4",Georgia,serif}
+.gallery-search-input::placeholder{color:#806849;opacity:1}
+.gallery-search-input:focus-visible{outline:3px solid #d6ad67;outline-offset:3px}
