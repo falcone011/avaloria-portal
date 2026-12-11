@@ -23,7 +23,7 @@
       if (block) return block[1].split(/\r?\n/).map(line => line.replace(/^\s{1,}/, "")).join(" ").trim();
       return readScalar(key);
     };
-    const categoryLine = yaml.match(/^categories:\s*(.*)$/m);
+    const categoryLine = yaml.match(/^categories:[ \t]*(.*)$/m);
     let categories = [];
     if (categoryLine) {
       const value = categoryLine[1].trim();
@@ -32,7 +32,7 @@
       } else if (value) {
         categories = [value.replace(/^["']|["']$/g, "")];
       } else {
-        const categoryBlock = yaml.match(/^categories:\s*\r?\n((?:[ \t]+-\s*.*(?:\r?\n|$))*)/m);
+        const categoryBlock = yaml.match(/^categories:[ \t]*\r?\n((?:[ \t]+-\s*.*(?:\r?\n|$))*)/m);
         categories = categoryBlock
           ? categoryBlock[1].split(/\r?\n/).map(line => line.trim().replace(/^-\s*/, "").replace(/^["']|["']$/g, "")).filter(Boolean)
           : [];
