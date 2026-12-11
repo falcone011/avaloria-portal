@@ -25,7 +25,7 @@
     };
     const categoryBlock = yaml.match(/^categories:\\s*\\r?\\n((?:[ \\t]+-\\s*.*(?:\\r?\\n|$))*)/m);
     const categories = categoryBlock
-      ? categoryBlock[1].split(/\\r?\\n/).map(line => line.replace(/^\\s*-\\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean)
+      ? categoryBlock[1].split(/\r?\n/).map(line => line.replace(/^\\s*-\\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean)
       : [];
     return {
       title: readScalar("title"),
