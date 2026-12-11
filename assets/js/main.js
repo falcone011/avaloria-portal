@@ -232,7 +232,9 @@
     if (!visiblePosts.length) {
       const empty = document.createElement("p");
       empty.className = "gallery-empty";
-      empty.textContent = lang === "en" ? "No publications in this category yet." : "Ainda não há publicações nesta categoria.";
+      empty.textContent = currentGallerySearch
+        ? (lang === "en" ? "No results found. Try another search." : "Nenhum resultado encontrado. Tente outra busca.")
+        : (lang === "en" ? "No publications in this category yet." : "Ainda não há publicações nesta categoria.");
       galleryList.appendChild(empty);
       return;
     }
