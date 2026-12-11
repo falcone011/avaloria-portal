@@ -68,6 +68,16 @@ collections:
       - { label: "Título", name: "title", widget: "string" }
       - { label: "Descrição", name: "description", widget: "text", required: false }
       - { label: "Imagem", name: "image", widget: "image", required: false }
+      - label: "Categorias"
+        name: "categories"
+        widget: "select"
+        multiple: true
+        required: false
+        options:
+          - { label: "Armas", value: "weapons" }
+          - { label: "Personagens", value: "characters" }
+          - { label: "Cenários", value: "environments" }
+          - { label: "Conceitos", value: "concepts" }
       - { label: "Vídeo (URL)", name: "video_url", widget: "string", required: false }
 
   - name: "gallery_en"
@@ -79,4 +89,14 @@ collections:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text", required: false }
       - { label: "Image", name: "image", widget: "image", required: false }
+      - label: "Categories"
+        name: "categories"
+        widget: "select"
+        multiple: true
+        required: false
+        options:
+          - { label: "Weapons", value: "weapons" }
+          - { label: "Characters", value: "characters" }
+          - { label: "Environments", value: "environments" }
+          - { label: "Concept Art", value: "concepts" }
       - { label: "Video (URL)", name: "video_url", widget: "string", required: false }
