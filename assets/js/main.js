@@ -23,13 +23,18 @@
       if (block) return block[1].split(/\r?\n/).map(line => line.replace(/^\s{1,}/, "")).join(" ").trim();
       return readScalar(key);
     };
+    const categoryBlock = yaml.match(/^categories:\\s*\\r?\\n((?:[ \\t]+-\\s*.*(?:\\r?\\n|$))*)/m);
+    const categories = categoryBlock
+      ? categoryBlock[1].split(/\\r?\\n/).map(line => line.replace(/^\\s*-\\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean)
+      : [];
     return {
       title: readScalar("title"),
       summary: readText("summary"),
       date: readScalar("date"),
       image: readScalar("image"),
       description: readText("description"),
-      video_url: readScalar("video_url")
+      video_url: readScalar("video_url"),
+      categories
     };
   }
 
@@ -144,6 +149,91 @@
     devlogList.appendChild(card);
   }
 
+  const galleryCategories = ["weapons", "characters", "environments", "concepts"];
+  let currentGalleryFilter = "all";
+  let loadedGalleryPosts = [];
+
+  function renderGalleryFilters(lang) {
+    if (!galleryList) return;
+    let controls = document.getElementById("gallery-filters");
+    if (!controls) {
+      controls = document.createElement("div");
+      controls.id = "gallery-filters";
+      controls.className = "gallery-filters";
+      controls.setAttribute("role", "group");
+      controls.setAttribute("aria-label", lang === "en" ? "Filter gallery by category" : "Filtrar galeria por categoria");
+      galleryList.parentNode.insertBefore(controls, galleryList);
+    }
+    controls.replaceChildren();
+    const labels = lang === "en"
+      ? { all: "All", weapons: "Weapons", characters: "Characters", environments: "Environments", concepts: "Concept Art" }
+      : { all: "Tudo", weapons: "Armas", characters: "Personagens", environments: "Cenários", concepts: "Conceitos" };
+    ["all", ...galleryCategories].forEach(category => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gallery-filter" + (currentGalleryFilter === category ? " is-active" : "");
+      button.textContent = labels[category];
+      button.setAttribute("aria-pressed", String(currentGalleryFilter === category));
+      button.addEventListener("click", () => {
+        currentGalleryFilter = category;
+        renderGalleryFilters(lang);
+        renderGalleryPosts(lang);
+      });
+      controls.appendChild(button);
+    });
+  }
+
+  function renderGalleryPosts(lang) {
+    if (!galleryList) return;
+    closeLightbox();
+    const visiblePosts = currentGalleryFilter === "all"
+      ? loadedGalleryPosts
+      : loadedGalleryPosts.filter(post => post.categories.includes(currentGalleryFilter));
+    galleryList.replaceChildren();
+    if (!visiblePosts.length) {
+      const empty = document.createElement("p");
+      empty.className = "gallery-empty";
+      empty.textContent = lang === "en" ? "No publications in this category yet." : "Ainda não há publicações nesta categoria.";
+      galleryList.appendChild(empty);
+      return;
+    }
+    visiblePosts.forEach(post => {
+      const card = document.createElement("article");
+      card.className = "gallery-card";
+      card.dataset.categories = post.categories.join(" ");
+      if (post.image && (post.image.startsWith("/") || post.image.startsWith("https://"))) {
+        const image = document.createElement("img");
+        image.src = post.image;
+        image.alt = post.title || "";
+        image.loading = "lazy";
+        image.tabIndex = 0;
+        image.setAttribute("role", "button");
+        image.setAttribute("aria-label", (lang === "en" ? "Enlarge image: " : "Ampliar imagem: ") + (post.title || ""));
+        card.appendChild(image);
+      }
+      const details = document.createElement("div");
+      details.className = "gallery-card-content";
+      const heading = document.createElement("h3");
+      heading.textContent = post.title || (lang === "en" ? "Untitled image" : "Imagem sem título");
+      details.appendChild(heading);
+      if (post.description) {
+        const description = document.createElement("p");
+        description.textContent = post.description;
+        details.appendChild(description);
+      }
+      if (post.video_url && post.video_url.startsWith("https://")) {
+        const videoLink = document.createElement("a");
+        videoLink.href = post.video_url;
+        videoLink.target = "_blank";
+        videoLink.rel = "noopener noreferrer";
+        videoLink.textContent = lang === "en" ? "Watch video ↗" : "Assistir vídeo ↗";
+        details.appendChild(videoLink);
+      }
+      card.appendChild(details);
+      galleryList.appendChild(card);
+    });
+  }
+
   async function loadGallery(lang) {
     if (!galleryList) return;
     const requestId = ++galleryRequest;
@@ -151,45 +241,18 @@
     try {
       const posts = await fetchPosts("gallery", lang);
       if (requestId !== galleryRequest) return;
-      galleryList.replaceChildren();
+      loadedGalleryPosts = posts;
       if (!posts.length) {
         showGalleryPlaceholder(dictionary);
         return;
       }
-      posts.forEach(post => {
-        const card = document.createElement("article");
-        card.className = "gallery-card";
-        if (post.image && (post.image.startsWith("/") || post.image.startsWith("https://"))) {
-          const image = document.createElement("img");
-          image.src = post.image;
-          image.alt = post.title || "";
-          image.loading = "lazy";
-          image.tabIndex = 0;
-          image.setAttribute("role", "button");
-          image.setAttribute("aria-label", (lang === "en" ? "Enlarge image: " : "Ampliar imagem: ") + (post.title || ""));
-          card.appendChild(image);
-        }
-        const details = document.createElement("div");
-        details.className = "gallery-card-content";
-        const heading = document.createElement("h3");
-        heading.textContent = post.title || (lang === "en" ? "Untitled image" : "Imagem sem título");
-        details.appendChild(heading);
-        if (post.description) {
-          const description = document.createElement("p");
-          description.textContent = post.description;
-          details.appendChild(description);
-        }
-        if (post.video_url && post.video_url.startsWith("https://")) {
-          const videoLink = document.createElement("a");
-          videoLink.href = post.video_url;
-          videoLink.target = "_blank";
-          videoLink.rel = "noopener noreferrer";
-          videoLink.textContent = lang === "en" ? "Watch video ↗" : "Assistir vídeo ↗";
-          details.appendChild(videoLink);
-        }
-        card.appendChild(details);
-        galleryList.appendChild(card);
-      });
+      if (!galleryCategories.some(category => posts.some(post => post.categories.includes(category)))) {
+        // Sem categorias cadastradas, os filtros continuam disponíveis e as publicações aparecem em "Tudo".
+      }
+      renderGalleryFilters(lang);
+      currentGalleryFilter = "all";
+      renderGalleryFilters(lang);
+      renderGalleryPosts(lang);
     } catch (error) {
       if (requestId !== galleryRequest) return;
       showGalleryPlaceholder(dictionary);
