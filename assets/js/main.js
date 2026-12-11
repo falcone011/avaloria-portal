@@ -159,10 +159,35 @@
 
   const galleryCategories = ["weapons", "characters", "environments", "concepts"];
   let currentGalleryFilter = "all";
+  let currentGallerySearch = "";
   let loadedGalleryPosts = [];
 
   function renderGalleryFilters(lang) {
     if (!galleryList) return;
+    let searchWrap = document.getElementById("gallery-search-wrap");
+    if (!searchWrap) {
+      searchWrap = document.createElement("div");
+      searchWrap.id = "gallery-search-wrap";
+      searchWrap.className = "gallery-search-wrap";
+      galleryList.parentNode.insertBefore(searchWrap, galleryList);
+    }
+    searchWrap.replaceChildren();
+    const searchLabel = document.createElement("label");
+    searchLabel.className = "gallery-search-label";
+    searchLabel.htmlFor = "gallery-search";
+    searchLabel.textContent = lang === "en" ? "Search the gallery" : "Buscar na galeria";
+    const searchInput = document.createElement("input");
+    searchInput.id = "gallery-search";
+    searchInput.className = "gallery-search-input";
+    searchInput.type = "search";
+    searchInput.placeholder = lang === "en" ? "Search by title or description..." : "Buscar por título ou descrição...";
+    searchInput.value = currentGallerySearch;
+    searchInput.autocomplete = "off";
+    searchInput.addEventListener("input", () => {
+      currentGallerySearch = searchInput.value.trim().toLocaleLowerCase(lang === "en" ? "en" : "pt-BR");
+      renderGalleryPosts(lang);
+    });
+    searchWrap.append(searchLabel, searchInput);
     let controls = document.getElementById("gallery-filters");
     if (!controls) {
       controls = document.createElement("div");
@@ -194,9 +219,15 @@
   function renderGalleryPosts(lang) {
     if (!galleryList) return;
     closeLightbox();
-    const visiblePosts = currentGalleryFilter === "all"
+    const categoryPosts = currentGalleryFilter === "all"
       ? loadedGalleryPosts
       : loadedGalleryPosts.filter(post => post.categories.includes(currentGalleryFilter));
+    const visiblePosts = categoryPosts.filter(post => {
+      if (!currentGallerySearch) return true;
+      const searchableText = [post.title, post.description, post.categories.join(" ")].join(" ")
+        .toLocaleLowerCase(lang === "en" ? "en" : "pt-BR");
+      return searchableText.includes(currentGallerySearch);
+    });
     galleryList.replaceChildren();
     if (!visiblePosts.length) {
       const empty = document.createElement("p");
