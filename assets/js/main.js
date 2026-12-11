@@ -78,7 +78,7 @@
     const posts = await Promise.all(markdownFiles.map(async file => {
       const fileResponse = await fetch(file.download_url);
       if (!fileResponse.ok) throw new Error("Não foi possível ler " + file.name);
-      return parseFrontMatter(await fileResponse.text());
+      return { ...parseFrontMatter(await fileResponse.text()), filename: file.name };
     }));
     return posts.filter(post => post && post.title)
       .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
@@ -110,7 +110,15 @@
       if (requestId !== devlogRequest) return;
       devlogList.replaceChildren();
       if (posts.length) {
-        posts.forEach(post => devlogList.appendChild(makePostCard(post, lang, lang === "en" ? "DEVLOG" : "DIÁRIO")));
+        posts.forEach(post => {
+          const card = makePostCard(post, lang, lang === "en" ? "DEVLOG" : "DIÁRIO");
+          const link = document.createElement("a");
+          link.className = "devlog-read-more";
+          link.href = "devlog.html?post=" + encodeURIComponent(post.filename);
+          link.textContent = lang === "en" ? "Read full entry →" : "Ler publicação completa →";
+          card.appendChild(link);
+          devlogList.appendChild(card);
+        });
       } else {
         showDevlogPlaceholder(dictionary);
       }
