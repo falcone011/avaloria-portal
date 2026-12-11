@@ -9,11 +9,11 @@
   let currentLanguage = "pt";
 
   function readFrontMatter(markdown) {
-    const match = markdown.match(/^---\\s*\\r?\\n([\\s\\S]*?)\\r?\\n---(?:\\r?\\n|$)/);
+    const match = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!match) return { metadata: {}, body: markdown };
     const metadata = {};
-    match[1].split(/\\r?\\n/).forEach(line => {
-      const pair = line.match(/^([a-zA-Z0-9_-]+):\\s*(.*)$/);
+    match[1].split(/\r?\n/).forEach(line => {
+      const pair = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
       if (pair) metadata[pair[1]] = pair[2].trim().replace(/^["']|["']$/g, "");
     });
     return { metadata, body: markdown.slice(match[0].length).trim() };
@@ -22,15 +22,15 @@
   function inlineMarkdown(text) {
     const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     return escaped
-      .replace(/!\\[([^\\]]*)\\]\\((https?:[^)]+)\\)/g, '<img src="$2" alt="$1" loading="lazy">')
-      .replace(/\\[([^\\]]+)\\]\\((https?:[^)]+)\\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-      .replace(/\\*\\*([^*]+)\\*\\*/g, "<strong>$1</strong>")
-      .replace(/\\*([^*]+)\\*/g, "<em>$1</em>")
+      .replace(/!\[([^\]]*)\]\((https?:[^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+      .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
   function renderMarkdown(markdown) {
-    const lines = markdown.split(/\\r?\\n/);
+    const lines = markdown.split(/\r?\n/);
     const output = [];
     let paragraph = [];
     let listType = "";
@@ -44,8 +44,8 @@
     };
     lines.forEach(line => {
       const trimmed = line.trim();
-      const heading = trimmed.match(/^(#{1,3})\\s+(.+)$/);
-      const item = trimmed.match(/^([-*]|\\d+\\.)\\s+(.+)$/);
+      const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+      const item = trimmed.match(/^([-*]|\d+\.)\s+(.+)$/);
       if (!trimmed) { flushParagraph(); closeList(); return; }
       if (heading) {
         flushParagraph(); closeList();
@@ -53,7 +53,7 @@
         output.push("<h" + level + ">" + inlineMarkdown(heading[2]) + "</h" + level + ">");
       } else if (item) {
         flushParagraph();
-        const type = /^\\d/.test(item[1]) ? "ol" : "ul";
+        const type = /^\d/.test(item[1]) ? "ol" : "ul";
         if (listType !== type) { closeList(); output.push("<" + type + ">"); listType = type; }
         output.push("<li>" + inlineMarkdown(item[2]) + "</li>");
       } else if (/^---+$/.test(trimmed)) {
@@ -85,7 +85,7 @@
     const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error("Publicação não encontrada.");
     const file = await response.json();
-    const markdown = decodeURIComponent(escape(atob(file.content.replace(/\\n/g, ""))));
+    const markdown = decodeURIComponent(escape(atob(file.content.replace(/\n/g, ""))));
     const { metadata, body } = readFrontMatter(markdown);
     article.replaceChildren();
     const date = document.createElement("p");
