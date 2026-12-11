@@ -23,10 +23,21 @@
       if (block) return block[1].split(/\r?\n/).map(line => line.replace(/^\s{1,}/, "")).join(" ").trim();
       return readScalar(key);
     };
-    const categoryBlock = yaml.match(/^categories:\\s*\\r?\\n((?:[ \\t]+-\\s*.*(?:\\r?\\n|$))*)/m);
-    const categories = categoryBlock
-      ? categoryBlock[1].split(/\r?\n/).map(line => line.replace(/^\\s*-\\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean)
-      : [];
+    const categoryLine = yaml.match(/^categories:\s*(.*)$/m);
+    let categories = [];
+    if (categoryLine) {
+      const value = categoryLine[1].trim();
+      if (value.startsWith("[") && value.endsWith("]")) {
+        categories = value.slice(1, -1).split(",").map(item => item.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+      } else if (value) {
+        categories = [value.replace(/^["']|["']$/g, "")];
+      } else {
+        const categoryBlock = yaml.match(/^categories:\s*\r?\n((?:[ \t]+-\s*.*(?:\r?\n|$))*)/m);
+        categories = categoryBlock
+          ? categoryBlock[1].split(/\r?\n/).map(line => line.trim().replace(/^-\s*/, "").replace(/^["']|["']$/g, "")).filter(Boolean)
+          : [];
+      }
+    }
     return {
       title: readScalar("title"),
       summary: readText("summary"),
